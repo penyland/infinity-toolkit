@@ -22,7 +22,7 @@ public class FeatureModuleDiscoveryTests
         var attribute = typeof(WebFeatureModuleAttribute);
         attribute.ShouldNotBeNull();
         attribute.IsClass.ShouldBeTrue();
-        attribute.BaseType.ShouldBe(typeof(Attribute));
+        attribute.BaseType.ShouldBe(typeof(FeatureModuleAttribute));
     }
 
     [Test]
@@ -63,12 +63,48 @@ public class FeatureModuleDiscoveryTests
     }
 
     [Test]
+    public void FeatureModuleAttribute_Without_Name_Should_Expose_Version()
+    {
+        var attribute = new FeatureModuleAttribute("2.0.0");
+
+        attribute.Name.ShouldBeNull();
+        attribute.Version.ShouldBe("2.0.0");
+    }
+
+    [Test]
+    public void FeatureModuleAttribute_Without_Version_Should_Expose_Name()
+    {
+        var attribute = new FeatureModuleAttribute(name: "ModuleA");
+
+        attribute.Name.ShouldBe("ModuleA");
+        attribute.Version.ShouldBeNull();
+    }
+
+    [Test]
     public void WebFeatureModuleAttribute_Should_Expose_Name_And_Version()
     {
         var attribute = new WebFeatureModuleAttribute("ModuleB", "3.0.0");
 
         attribute.Name.ShouldBe("ModuleB");
         attribute.Version.ShouldBe("3.0.0");
+    }
+
+    [Test]
+    public void WebFeatureModuleAttribute_Without_Name_Should_Expose_Version()
+    {
+        var attribute = new WebFeatureModuleAttribute("3.0.0");
+
+        attribute.Name.ShouldBeNull();
+        attribute.Version.ShouldBe("3.0.0");
+    }
+
+    [Test]
+    public void WebFeatureModuleAttribute_Without_Version_Should_Expose_Name()
+    {
+        var attribute = new WebFeatureModuleAttribute(name: "ModuleB");
+
+        attribute.Name.ShouldBe("ModuleB");
+        attribute.Version.ShouldBeNull();
     }
 
     [Test]
@@ -142,7 +178,25 @@ public class FeatureModuleDiscoveryTests
         method.ShouldNotBeNull();
 
         AssertMetadata(method, typeof(TestFeatureModule), "TestModule", "1.1.0");
+        AssertMetadata(method, typeof(TestUnnamedFeatureModule),
+            nameof(TestUnnamedFeatureModule), "2.0.0");
+        AssertMetadata(method, typeof(TestNamedVersionFeatureModule),
+            nameof(TestNamedVersionFeatureModule), "2.1.0");
         AssertMetadata(method, typeof(TestWebFeatureModule), "TestWebModule", "1.2.0");
+        AssertMetadata(method, typeof(TestUnnamedWebFeatureModule),
+            nameof(TestUnnamedWebFeatureModule), "2.0.0");
+        AssertMetadata(method, typeof(TestNamedVersionWebFeatureModule),
+            nameof(TestNamedVersionWebFeatureModule), "2.1.0");
+        var assemblyVersion = typeof(TestDefaultWebFeatureModule).Assembly.GetName().Version;
+        var expectedVersion = assemblyVersion == new Version(0, 0, 0, 0)
+            ? "1.0.0"
+            : assemblyVersion?.ToString() ?? "1.0.0";
+        AssertMetadata(method, typeof(TestDefaultFeatureModule),
+            nameof(TestDefaultFeatureModule), expectedVersion);
+        AssertMetadata(method, typeof(TestNamedFeatureModule), "CustomFeatureName", expectedVersion);
+        AssertMetadata(method, typeof(TestDefaultWebFeatureModule),
+            nameof(TestDefaultWebFeatureModule), expectedVersion);
+        AssertMetadata(method, typeof(TestNamedWebFeatureModule), "CustomName", expectedVersion);
         AssertMetadata(method, typeof(TestDirectFeatureModule), "DirectModule", "1.3.0");
     }
 
@@ -167,8 +221,32 @@ public class FeatureModuleDiscoveryTests
 [FeatureModule("TestModule", "1.1.0")]
 public class TestFeatureModule : FeatureModule;
 
+[FeatureModule("2.0.0")]
+public class TestUnnamedFeatureModule : FeatureModule;
+
+[FeatureModule(version: "2.1.0")]
+public class TestNamedVersionFeatureModule : FeatureModule;
+
+[FeatureModule]
+public class TestDefaultFeatureModule : FeatureModule;
+
+[FeatureModule(name: "CustomFeatureName")]
+public class TestNamedFeatureModule : FeatureModule;
+
 [WebFeatureModule("TestWebModule", "1.2.0")]
 public class TestWebFeatureModule : WebFeatureModule;
+
+[WebFeatureModule("2.0.0")]
+public class TestUnnamedWebFeatureModule : WebFeatureModule;
+
+[WebFeatureModule(version: "2.1.0")]
+public class TestNamedVersionWebFeatureModule : WebFeatureModule;
+
+[WebFeatureModule]
+public class TestDefaultWebFeatureModule : WebFeatureModule;
+
+[WebFeatureModule(name: "CustomName")]
+public class TestNamedWebFeatureModule : WebFeatureModule;
 
 [FeatureModule("DirectModule", "1.3.0")]
 public class TestDirectFeatureModule : IFeatureModule

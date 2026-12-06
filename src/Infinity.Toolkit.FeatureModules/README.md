@@ -88,6 +88,17 @@ There are two types of feature modules:
 The difference is that the WebFeatureModule has access to the `IEndpointRouteBuilder` which allows you to map endpoints to the application.
 To create a web feature module, you need to create a class that inherits from `WebFeatureModule` or implements `IWebFeatureModule`. 
 
+Use `[WebFeatureModule("1.0.0")]` to provide a version and use the decorated class name
+as its generated module name. To provide a different name, use
+`[WebFeatureModule("MyModule", "1.0.0")]`. When the name is omitted, the attribute's
+`Name` property is null; the source generator resolves the class name in the module metadata.
+Use `[WebFeatureModule]` to also default the version to the containing assembly's version,
+or `1.0.0` if no assembly version is specified. To supply only a name, use
+`[WebFeatureModule(name: "MyModule")]`. The attribute's `Version` property is null when
+omitted; the source generator resolves the version in the module metadata.
+The same forms and defaults are available for `FeatureModule`, for example
+`[FeatureModule]`, `[FeatureModule("1.0.0")]`, and `[FeatureModule(name: "MyModule")]`.
+
 # Contributing
 If you have any ideas, suggestions or issues, please create an issue or a pull request. Or reach out to me on [BlueSky](https://bsky.app/profile/peternylander.bsky.social).
 

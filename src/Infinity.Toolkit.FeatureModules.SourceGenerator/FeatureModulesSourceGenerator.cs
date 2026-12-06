@@ -172,7 +172,8 @@ public class FeatureModulesSourceGenerator : IIncrementalGenerator
                 classSymbol.Name));
         }
 
-        if (!TryReadAttributeArguments(context.Attributes[0], out var name, out var version))
+        if (!TryReadAttributeArguments(
+            context.Attributes[0], classSymbol, out var name, out var version))
         {
             diagnostics.Add(Diagnostic.Create(
                 new DiagnosticDescriptor(
@@ -195,21 +196,45 @@ public class FeatureModulesSourceGenerator : IIncrementalGenerator
 
     private static bool TryReadAttributeArguments(
         AttributeData attributeData,
+        INamedTypeSymbol classSymbol,
         out string? name,
         out string? version)
     {
         name = null;
         version = null;
 
-        if (attributeData.ConstructorArguments.Length < 2)
+        switch (attributeData.ConstructorArguments.Length)
         {
-            return false;
+            case 0:
+                name = classSymbol.Name;
+                break;
+            case 1:
+                name = classSymbol.Name;
+                version = attributeData.ConstructorArguments[0].Value as string;
+                return !string.IsNullOrWhiteSpace(version);
+            case 2:
+                name = attributeData.ConstructorArguments[0].Value as string;
+                version = attributeData.ConstructorArguments[1].Value as string;
+                if (string.IsNullOrWhiteSpace(name) ||
+                    (version != null && string.IsNullOrWhiteSpace(version)))
+                {
+                    return false;
+                }
+                break;
+            default:
+                return false;
         }
 
-        name = attributeData.ConstructorArguments[0].Value as string;
-        version = attributeData.ConstructorArguments[1].Value as string;
+        if (version == null)
+        {
+            var assembly = classSymbol.ContainingAssembly;
+            var hasAssemblyVersion = assembly.GetAttributes().Any(attribute =>
+                attribute.AttributeClass?.ToDisplayString() ==
+                "System.Reflection.AssemblyVersionAttribute");
+            version = hasAssemblyVersion ? assembly.Identity.Version.ToString() : "1.0.0";
+        }
 
-        return !string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(version);
+        return true;
     }
 
     private static ModuleInfo BuildModuleInfo(

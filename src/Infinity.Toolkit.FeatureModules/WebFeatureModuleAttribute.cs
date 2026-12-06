@@ -5,9 +5,20 @@ namespace Infinity.Toolkit.FeatureModules;
 /// The attributed class must implement <see cref="IWebFeatureModule"/>.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
-public sealed class WebFeatureModuleAttribute(string name, string version) : Attribute
+public sealed class WebFeatureModuleAttribute(string? name, string? version = null)
+    : FeatureModuleAttribute(name, version)
 {
-    public string Name { get; } = name;
+    /// <summary>
+    /// Uses the decorated class name and assembly version as the generated module metadata.
+    /// </summary>
+    public WebFeatureModuleAttribute() : this(null, null)
+    {
+    }
 
-    public string Version { get; } = version;
+    /// <summary>
+    /// Uses the decorated class name as the generated module name.
+    /// </summary>
+    public WebFeatureModuleAttribute(string version) : this(null, version)
+    {
+    }
 }

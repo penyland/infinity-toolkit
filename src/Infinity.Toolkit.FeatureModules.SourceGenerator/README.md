@@ -94,8 +94,14 @@ You can also mark the feature module with the `FeatureModuleAttribute` to specif
 or 
 
 ```csharp
-[WebFeatureModule("WeatherModule")]
+[WebFeatureModule("1.0.0")]
 ```
+
+The generated module name defaults to the decorated class name. Supply both name and version
+to override it: `[WebFeatureModule("WeatherModule", "1.0.0")]`.
+`[WebFeatureModule]` defaults the version to the containing assembly's version, or `1.0.0`
+if none is specified. Use `[WebFeatureModule(name: "WeatherModule")]` to specify only a name.
+`FeatureModule` supports the same forms and defaults.
 
 ### Feature modules in a class library
 The sample project also refers to a class library with another [feature module](samples/FeatureModulesSample.Module1). When you add the class library to the project, the feature module will be automatically registered and the endpoints will be mapped to the application.

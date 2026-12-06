@@ -3,7 +3,7 @@ using Infinity.Toolkit.Handlers;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddInMemoryMessageQueue();
+builder.Services.AddEventBus();
 
 builder.Services.AddScoped<IEventHandler<TestIntegrationEvent>, TestIntegrationEventHandler>();
 builder.Services.AddScoped<IEventHandler<TestIntegrationEvent>, TestIntegrationEventHandler2>();
@@ -31,7 +31,7 @@ public class TestIntegrationEventHandler(ILogger<TestIntegrationEventHandler> lo
 {
     public Task HandleAsync(IEventHandlerContext<TestIntegrationEvent> context, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation($"Handled event of type: {context.Event.EventType}");
+        logger.LogInformation($"Handled event of type: {context.Data.EventType}");
         return Task.CompletedTask;
     }
 }
@@ -40,7 +40,7 @@ public class TestIntegrationEventHandler2(ILogger<TestIntegrationEventHandler2> 
 {
     public Task HandleAsync(IEventHandlerContext<TestIntegrationEvent> context, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation($"Handled event of type: {context.Event.EventType}");
+        logger.LogInformation($"Handled event of type: {context.Data.EventType}");
         return Task.CompletedTask;
     }
 }
